@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MediSlot AI | Smart Healthcare</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- LANGUAGE SELECTION -->
+    <div id="languageScreen" class="language-screen">
+
+        <div class="language-card">
+
+            <h1>🏥 MediSlot AI</h1>
+
+            <p>Choose Your Language</p>
+
+            <button type="button" onclick="selectLanguage('en')">
+                🇬🇧 English
+            </button>
+
+            <button type="button" onclick="selectLanguage('ta')">
+                🇮🇳 தமிழ்
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- MAIN APPLICATION -->
+    <div id="appContent" style="display:none;">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <h2>🏥 MediSlot AI</h2>
+
+            <p class="tagline" data-i18n="tagline">
+                Smart Healthcare
+            </p>
+
+            <nav>
+
+                <a class="active" href="#" data-i18n="dashboard">
+                    Dashboard
+                </a>
+
+                <a href="#booking" data-i18n="bookAppointment">
+                    Book Appointment
+                </a>
+
+                <a href="#familyBooking" data-i18n="familyAppointment">
+                    Family Appointment
+                </a>
+
+                <a href="#appointments" data-i18n="appointments">
+                    Appointments
+                </a>
+
+                <a href="#queue" data-i18n="queueTracking">
+                    Queue Tracking
+                </a>
+
+                <a href="#doctorAvailability" data-i18n="doctorAvailability">
+                    Doctor Availability
+                </a>
+
+            </nav>
+
+            <p class="sidebar-footer" data-i18n="footerText">
+                Healthcare made smarter.
+            </p>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main">
+
+            <!-- HEADER -->
+            <header>
+
+                <div>
+
+                    <h1 data-i18n="mainTitle">
+                        Healthcare Dashboard
+                    </h1>
+
+                    <p data-i18n="welcome">
+                        Welcome to your smart appointment system.
+                    </p>
+
+                </div>
+
+                <div class="header-actions">
+
+                    <span class="admin" data-i18n="admin">
+                        Admin
+                    </span>
+
+                    <select id="languageSelect"
+                            onchange="changeLanguage(this.value)">
+
+                        <option value="en">English</option>
+
+                        <option value="ta">தமிழ்</option>
+
+                    </select>
+
+                </div>
+
+            </header>
+
+
+            <!-- STATISTICS -->
+            <section class="stats">
+
+                <div class="stat-card">
+
+                    <span data-i18n="totalAppointments">
+                        Total Appointments
+                    </span>
+
+                    <h2 id="totalCount">0</h2>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <span data-i18n="availableDoctors">
+                        Available Doctors
+                    </span>
+
+                    <h2 id="doctorCount">08</h2>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <span data-i18n="availableSlots">
+                        Available Slots
+                    </span>
+
+                    <h2 id="slotCount">12</h2>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <span data-i18n="patientsWaiting">
+                        Patients Waiting
+                    </span>
+
+                    <h2 id="waitingCount">0</h2>
+
+                </div>
+
+            </section>
+
+
+            <!-- DOCTOR AVAILABILITY -->
+            <section class="panel" id="doctorAvailability">
+
+                <h2 data-i18n="doctorTitle">
+                    Doctor Availability Schedule
+                </h2>
+
+                <p data-i18n="doctorDescription">
+                    Check doctors' available days and timings.
+                </p>
+
+                <div class="table-wrap">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th data-i18n="doctorName">Doctor Name</th>
+
+                                <th data-i18n="department">Department</th>
+
+                                <th data-i18n="specialization">Specialization</th>
+
+                                <th data-i18n="availableDays">Available Days</th>
+
+                                <th data-i18n="availableTime">Available Time</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="doctorAvailabilityList"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- INDIVIDUAL BOOKING -->
+            <section class="panel" id="booking">
+
+                <h2 data-i18n="bookingTitle">
+                    Book an Appointment
+                </h2>
+
+                <p data-i18n="bookingDescription">
+                    Select a department and preferred appointment time.
+                </p>
+
+                <form id="bookingForm">
+
+                    <label for="patientName" data-i18n="patientName">
+                        Patient Name
+                    </label>
+
+                    <input
+                        id="patientName"
+                        name="patientName"
+                        type="text"
+                        placeholder="Enter patient name"
+                        data-i18n-placeholder="patientPlaceholder"
+                        required
+                    >
+
+
+                    <label for="department" data-i18n="department">
+                        Department
+                    </label>
+
+                    <select id="department" name="department" required>
+
+                        <option value="" data-i18n="selectDepartment">
+                            Select Department
+                        </option>
+
+                        <option value="Cardiology">Cardiology</option>
+
+                        <option value="Neurology">Neurology</option>
+
+                        <option value="Orthopedics">Orthopedics</option>
+
+                        <option value="General Medicine">General Medicine</option>
+
+                        <option value="Dermatology">Dermatology</option>
+
+                        <option value="Pediatrics">Pediatrics</option>
+
+                    </select>
+
+
+                    <label for="doctor" data-i18n="selectDoctor">
+                        Select Doctor
+                    </label>
+
+                    <select id="doctor" name="doctor" required>
+
+                        <option value="" data-i18n="selectDepartmentFirst">
+                            Select a department first
+                        </option>
+
+                    </select>
+
+
+                    <label for="appointmentDate" data-i18n="appointmentDate">
+                        Appointment Date
+                    </label>
+
+                    <input
+                        id="appointmentDate"
+                        name="appointmentDate"
+                        type="date"
+                        required
+                    >
+
+
+                    <label for="appointmentTime" data-i18n="preferredTime">
+                        Preferred Time
+                    </label>
+
+                    <select id="appointmentTime" name="appointmentTime" required>
+
+                        <option value="">Select Time</option>
+
+                        <option value="09:00 AM">09:00 AM</option>
+
+                        <option value="10:00 AM">10:00 AM</option>
+
+                        <option value="11:00 AM">11:00 AM</option>
+
+                        <option value="02:00 PM">02:00 PM</option>
+
+                        <option value="03:00 PM">03:00 PM</option>
+
+                    </select>
+
+
+                    <button type="submit" data-i18n="confirmAppointment">
+                        Confirm Appointment
+                    </button>
+
+                </form>
+
+                <div id="message" role="status" aria-live="polite"></div>
+
+            </section>
+
+
+            <!-- FAMILY APPOINTMENT -->
+            <section class="panel" id="familyBooking">
+
+                <h2 data-i18n="familyTitle">
+                    Family Appointment Booking
+                </h2>
+
+                <p data-i18n="familyDescription">
+                    Book appointments for multiple family members together.
+                </p>
+
+
+                <form id="familyBookingForm">
+
+                    <label for="familyDate" data-i18n="appointmentDate">
+                        Appointment Date
+                    </label>
+
+                    <input
+                        type="date"
+                        id="familyDate"
+                        required
+                    >
+
+
+                    <label for="familyStartTime" data-i18n="startingTime">
+                        Preferred Starting Time
+                    </label>
+
+                    <select id="familyStartTime" required>
+
+                        <option value="">Select Starting Time</option>
+
+                        <option value="09:00">09:00 AM</option>
+
+                        <option value="09:30">09:30 AM</option>
+
+                        <option value="10:00">10:00 AM</option>
+
+                        <option value="10:30">10:30 AM</option>
+
+                        <option value="11:00">11:00 AM</option>
+
+                        <option value="11:30">11:30 AM</option>
+
+                        <option value="12:00">12:00 PM</option>
+
+                        <option value="13:00">01:00 PM</option>
+
+                        <option value="14:00">02:00 PM</option>
+
+                        <option value="15:00">03:00 PM</option>
+
+                    </select>
+
+
+                    <div id="familyMembersContainer">
+
+                        <div class="family-member">
+
+                            <h3 data-i18n="familyMember1">
+                                Family Member 1
+                            </h3>
+
+                            <label data-i18n="patientName">
+                                Patient Name
+                            </label>
+
+                            <input
+                                type="text"
+                                class="family-patient-name"
+                                placeholder="Enter patient name"
+                                required
+                            >
+
+
+                            <label data-i18n="department">
+                                Department
+                            </label>
+
+                            <select class="family-department" required>
+
+                                <option value="">Select Department</option>
+
+                                <option value="Cardiology">Cardiology</option>
+
+                                <option value="Neurology">Neurology</option>
+
+                                <option value="Orthopedics">Orthopedics</option>
+
+                                <option value="General Medicine">General Medicine</option>
+
+                                <option value="Dermatology">Dermatology</option>
+
+                                <option value="Pediatrics">Pediatrics</option>
+
+                            </select>
+
+
+                            <label data-i18n="selectDoctor">
+                                Doctor
+                            </label>
+
+                            <select class="family-doctor" required>
+
+                                <option value="">Select Department First</option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+
+                    <button type="button" id="addFamilyMemberBtn"
+                            data-i18n="addFamilyMember">
+
+                        + Add Family Member
+
+                    </button>
+
+
+                    <button type="submit" data-i18n="bookFamily">
+
+                        Book Family Appointments
+
+                    </button>
+
+                </form>
+
+
+                <div
+                    id="familyBookingMessage"
+                    role="status"
+                    aria-live="polite">
+                </div>
+
+
+                <div
+                    id="familyBookingResult"
+                    aria-live="polite">
+                </div>
+
+            </section>
+
+
+            <!-- APPOINTMENT RECORDS -->
+            <section class="panel" id="appointments">
+
+                <h2 data-i18n="appointmentRecords">
+                    Appointment Records
+                </h2>
+
+                <div class="table-wrap">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th data-i18n="token">Token</th>
+
+                                <th data-i18n="patient">Patient</th>
+
+                                <th data-i18n="department">Department</th>
+
+                                <th data-i18n="doctor">Doctor</th>
+
+                                <th data-i18n="date">Date</th>
+
+                                <th data-i18n="time">Time</th>
+
+                                <th data-i18n="status">Status</th>
+
+                                <th data-i18n="action">Action</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="appointmentList"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- QUEUE TRACKING -->
+            <section class="panel" id="queue">
+
+                <h2 data-i18n="queueTitle">
+                    Live Queue Tracking
+                </h2>
+
+
+                <p>
+
+                    <span data-i18n="currentConsultingToken">
+                        Current Consulting Token:
+                    </span>
+
+                    <strong id="currentToken">101</strong>
+
+                </p>
+
+
+                <p>
+
+                    <span data-i18n="nextPatientToken">
+                        Next Patient Token:
+                    </span>
+
+                    <strong id="nextToken">102</strong>
+
+                </p>
+
+
+                <p>
+
+                    <span data-i18n="patientsWaiting">
+                        Patients Waiting:
+                    </span>
+
+                    <strong id="queueWaiting">0</strong>
+
+                </p>
+
+
+                <p>
+
+                    <span data-i18n="estimatedWaiting">
+                        Estimated Waiting Time:
+                    </span>
+
+                    <strong id="waitingTime">0 minutes</strong>
+
+                </p>
+
+
+                <p id="queueStatus" data-i18n="queueActive">
+                    Queue is active
+                </p>
+
+
+                <button
+                    type="button"
+                    id="completeBtn"
+                    onclick="completeCurrentPatient()"
+                    data-i18n="completeConsultation">
+
+                    Complete Consultation
+
+                </button>
+
+
+                <button
+                    type="button"
+                    id="startBtn"
+                    onclick="startConsultation()"
+                    data-i18n="startConsultation">
+
+                    Start Consultation
+
+                </button>
+
+            </section>
+
+
+            <!-- FOOTER -->
+            <footer data-i18n="footer">
+                MediSlot AI · Smart Healthcare Appointment System
+            </footer>
+
+        </main>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+
+</html>
