@@ -1,0 +1,161 @@
+from datetime import datetime, timedelta
+
+DEFAULT_DURATION = 30
+
+
+def create_family_schedule(family_members, start_time):
+    """
+    Create a coordinated schedule for family appointments.
+
+    Same doctor:
+        Appointments are scheduled sequentially.
+
+    Different doctors:
+        Appointments can happen simultaneously.
+
+    Default appointment duration: 30 minutes.
+    """
+
+    if not family_members:
+        raise ValueError("Please add at least one family member.")
+
+    start = datetime.strptime(
+        start_time, "%Y-%m-%d %H:%M"
+    )
+
+    doctor_groups = {}
+
+    for member in family_members:
+
+        required_fields = [
+            "name",
+            "department",
+            "doctor_id",
+            "doctor_name"
+        ]
+
+        if any(not member.get(field) for field in required_fields):
+            raise ValueError(
+                "Every family member must have a name, department and doctor."
+            )
+
+        doctor_id = member["doctor_id"]
+
+        doctor_groups.setdefault(doctor_id, []).append(member)
+
+    appointments = []
+
+    for doctor_id, members in doctor_groups.items():
+
+        for index, member in enumerate(members):
+
+            duration = int(
+                member.get("duration_minutes", DEFAULT_DURATION)
+            )
+
+            if duration <= 0:
+                raise ValueError(
+                    "Appointment duration must be greater than zero."
+                )
+
+            appointment_start = start + timedelta(
+                minutes=index * duration
+            )
+
+            appointment_end = appointment_start + timedelta(
+                minutes=duration
+            )
+
+            appointments.append({
+                "patient_name": member["name"],
+                "department": member["department"],
+                "doctor_id": doctor_id,
+                "doctor_name": member["doctor_name"],
+                "date": appointment_start.strftime("%Y-%m-%d"),
+                "start_time": appointment_start.strftime("%H:%M"),
+                "end_time": appointment_end.strftime("%H:%M"),
+                "duration_minutes": duration
+            })
+
+    appointments.sort(
+        key=lambda item: (
+            item["start_time"],
+            item["doctor_name"]
+        )
+    )
+
+    first_start = start
+
+    last_end = max(
+        datetime.strptime(
+            item["date"] + " " + item["end_time"],
+            "%Y-%m-%d %H:%M"
+        )
+        for item in appointments
+    )
+
+    total_minutes = int(
+        (last_end - first_start).total_seconds() / 60
+    )
+
+    return {
+        "appointments": appointments,
+        "total_clinic_time_minutes": total_minutes
+    }
+
+
+if __name__ == "__main__":
+
+    family_members = [
+        {
+            "name": "Arun",
+            "department": "General Medicine",
+            "doctor_id": 1,
+            "doctor_name": "Dr. Karthik Raj"
+        },
+        {
+            "name": "Priya",
+            "department": "General Medicine",
+            "doctor_id": 1,
+            "doctor_name": "Dr. Karthik Raj"
+        },
+        {
+            "name": "Rahul",
+            "department": "Cardiology",
+            "doctor_id": 2,
+            "doctor_name": "Dr. Arun Kumar"
+        },
+        {
+            "name": "Meena",
+            "department": "Dermatology",
+            "doctor_id": 3,
+            "doctor_name": "Dr. Priya Sharma"
+        }
+    ]
+
+    result = create_family_schedule(
+        family_members,
+        "2026-12-04 10:00"
+    )
+
+    print("\\nFAMILY APPOINTMENT SCHEDULE")
+    print("---------------------------")
+
+    for appointment in result["appointments"]:
+        print(
+            appointment["patient_name"],
+            "|",
+            appointment["department"],
+            "|",
+            appointment["doctor_name"],
+            "|",
+            appointment["start_time"],
+            "-",
+            appointment["end_time"]
+        )
+
+    print(
+        "\\nTotal expected clinic time:",
+        result["total_clinic_time_minutes"],
+        "minutes"
+    )
