@@ -1,0 +1,750 @@
+const translations = {
+
+    en: {
+        doctorTitle: "Doctor Availability Schedule",
+        doctorDescription: "Check doctors' available days and timings.",
+        doctorName: "Doctor Name",
+        department: "Department",
+        specialization: "Specialization",
+        availableDays: "Available Days",
+        availableTime: "Available Time",
+
+        bookingTitle: "Book an Appointment",
+        familyTitle: "Family Appointment Booking",
+        appointments: "Appointment Records",
+        queue: "Live Queue Tracking",
+
+        patientName: "Patient Name",
+        selectDepartment: "Select Department",
+        selectDoctor: "Select Doctor",
+        appointmentDate: "Appointment Date",
+        appointmentTime: "Preferred Time",
+
+        confirm: "Confirm Appointment",
+        addMember: "Add Family Member",
+        bookFamily: "Book Family Appointments",
+
+        totalAppointments: "Total Appointments",
+        availableDoctors: "Available Doctors",
+        availableSlots: "Available Slots",
+        patientsWaiting: "Patients Waiting",
+
+        monday: "Monday",
+        tuesday: "Tuesday",
+        wednesday: "Wednesday",
+        thursday: "Thursday",
+        friday: "Friday",
+        saturday: "Saturday",
+        sunday: "Sunday",
+
+        cardiology: "Cardiology",
+        neurology: "Neurology",
+        orthopedics: "Orthopedics",
+        generalMedicine: "General Medicine",
+        dermatology: "Dermatology",
+        pediatrics: "Pediatrics",
+
+        heartSpecialist: "Heart Specialist",
+        skinSpecialist: "Skin Specialist",
+        generalPhysician: "General Physician",
+        brainSpecialist: "Brain and Nerve Specialist",
+        boneSpecialist: "Bone and Joint Specialist",
+        childSpecialist: "Child Specialist"
+    },
+
+    ta: {
+        doctorTitle: "மருத்துவர்களின் நேர அட்டவணை",
+        doctorDescription: "மருத்துவர்களின் கிடைக்கும் நாட்கள் மற்றும் நேரங்களைப் பார்க்கவும்.",
+        doctorName: "மருத்துவர் பெயர்",
+        department: "துறை",
+        specialization: "சிறப்புப் பிரிவு",
+        availableDays: "கிடைக்கும் நாட்கள்",
+        availableTime: "கிடைக்கும் நேரம்",
+
+        bookingTitle: "முன்பதிவு செய்யுங்கள்",
+        familyTitle: "குடும்ப முன்பதிவு",
+        appointments: "முன்பதிவு விவரங்கள்",
+        queue: "நேரடி வரிசை கண்காணிப்பு",
+
+        patientName: "நோயாளியின் பெயர்",
+        selectDepartment: "துறையைத் தேர்ந்தெடுக்கவும்",
+        selectDoctor: "மருத்துவரைத் தேர்ந்தெடுக்கவும்",
+        appointmentDate: "முன்பதிவு தேதி",
+        appointmentTime: "விருப்பமான நேரம்",
+
+        confirm: "முன்பதிவை உறுதிசெய்யவும்",
+        addMember: "குடும்ப உறுப்பினரைச் சேர்க்கவும்",
+        bookFamily: "குடும்ப முன்பதிவு செய்யவும்",
+
+        totalAppointments: "மொத்த முன்பதிவுகள்",
+        availableDoctors: "கிடைக்கும் மருத்துவர்கள்",
+        availableSlots: "கிடைக்கும் நேரங்கள்",
+        patientsWaiting: "காத்திருக்கும் நோயாளிகள்",
+
+        monday: "திங்கள்",
+        tuesday: "செவ்வாய்",
+        wednesday: "புதன்",
+        thursday: "வியாழன்",
+        friday: "வெள்ளி",
+        saturday: "சனி",
+        sunday: "ஞாயிறு",
+
+        cardiology: "இதயவியல்",
+        neurology: "நரம்பியல்",
+        orthopedics: "எலும்பியல்",
+        generalMedicine: "பொது மருத்துவம்",
+        dermatology: "தோல் மருத்துவம்",
+        pediatrics: "குழந்தைகள் மருத்துவம்",
+
+        heartSpecialist: "இதய நோய் நிபுணர்",
+        skinSpecialist: "தோல் நோய் நிபுணர்",
+        generalPhysician: "பொது மருத்துவர்",
+        brainSpecialist: "மூளை மற்றும் நரம்பியல் நிபுணர்",
+        boneSpecialist: "எலும்பு மற்றும் மூட்டு நிபுணர்",
+        childSpecialist: "குழந்தைகள் நல மருத்துவர்"
+    }
+};
+
+
+// ----------------------------------
+// LANGUAGE SWITCHING
+// ----------------------------------
+
+let currentLanguage =
+    localStorage.getItem("medislotLanguage") || "en";
+
+
+function translatePage() {
+
+    document.documentElement.lang = currentLanguage;
+
+    document.querySelectorAll("[data-i18n]").forEach(element => {
+
+        const key = element.dataset.i18n;
+
+        if (translations[currentLanguage][key]) {
+            element.textContent =
+                translations[currentLanguage][key];
+        }
+
+    });
+
+}
+
+
+function changeLanguage(language) {
+
+    currentLanguage = language;
+
+    localStorage.setItem("medislotLanguage", language);
+
+    translatePage();
+
+    loadDoctors();
+    loadDoctorAvailability();
+    loadAppointments();
+}
+
+
+// ----------------------------------
+// LANGUAGE SELECTOR
+// ----------------------------------
+
+document.getElementById("languageSelect")
+    .addEventListener("change", function() {
+
+        changeLanguage(this.value);
+
+    });
+
+document.getElementById("languageSelect").value =
+    currentLanguage;
+
+translatePage();
+// ----------------------------------
+// HTML ELEMENTS
+// ----------------------------------
+const appointmentForm = document.getElementById("bookingForm");
+const patientNameInput = document.getElementById("patientName");
+const departmentSelect = document.getElementById("department");
+const doctorSelect = document.getElementById("doctor");
+const appointmentDateInput = document.getElementById("appointmentDate");
+const appointmentTimeInput = document.getElementById("appointmentTime");
+const message = document.getElementById("message");
+const appointmentsTable = document.getElementById("appointmentList");
+
+// Family booking elements
+const familyBookingForm = document.getElementById("familyBookingForm");
+const familyDateInput = document.getElementById("familyDate");
+const familyStartTimeInput = document.getElementById("familyStartTime");
+const familyMembersContainer = document.getElementById("familyMembersContainer");
+const addFamilyMemberBtn = document.getElementById("addFamilyMemberBtn");
+const familyBookingMessage = document.getElementById("familyBookingMessage");
+const familyBookingResult = document.getElementById("familyBookingResult");
+
+let appointmentsData = [];
+let familyMemberCount = 1;
+// ==================================
+// DOCTOR LANGUAGE TRANSLATION
+// ==================================
+
+const doctorTranslations = {
+
+    "Dr. Arun Kumar": "டாக்டர் அருண் குமார்",
+    "Dr. Priya Sharma": "டாக்டர் பிரியா சர்மா",
+    "Dr. Karthik Raj": "டாக்டர் கார்த்திக் ராஜ்",
+    "Dr. Suresh Kumar": "டாக்டர் சுரேஷ் குமார்",
+    "Dr. Ravi Kumar": "டாக்டர் ரவி குமார்",
+    "Dr. Meena Devi": "டாக்டர் மீனா தேவி"
+
+};
+
+function translateDoctorValue(value) {
+
+    if (!value) return "-";
+
+    if (currentLanguage === "en") {
+        return value;
+    }
+
+    const dictionary = {
+
+        ...doctorTranslations,
+
+        "Cardiology": "இதயவியல்",
+        "Neurology": "நரம்பியல்",
+        "Orthopedics": "எலும்பியல்",
+        "General Medicine": "பொது மருத்துவம்",
+        "Dermatology": "தோல் மருத்துவம்",
+        "Pediatrics": "குழந்தைகள் மருத்துவம்",
+
+        "Heart Specialist": "இதய நோய் நிபுணர்",
+        "Skin Specialist": "தோல் நோய் நிபுணர்",
+        "General Physician": "பொது மருத்துவர்",
+        "Brain and Nerve Specialist": "மூளை மற்றும் நரம்பியல் நிபுணர்",
+        "Bone and Joint Specialist": "எலும்பு மற்றும் மூட்டு நிபுணர்",
+        "Child Specialist": "குழந்தைகள் நல மருத்துவர்"
+
+    };
+
+    return currentLanguage === "ta"
+        ? dictionary[value] || value
+        : value;
+}
+
+function translateAvailableDays(value) {
+
+    if (!value || currentLanguage === "en") {
+        return value || "-";
+    }
+
+    const days = {
+        "Monday": "திங்கள்",
+        "Tuesday": "செவ்வாய்",
+        "Wednesday": "புதன்",
+        "Thursday": "வியாழன்",
+        "Friday": "வெள்ளி",
+        "Saturday": "சனி",
+        "Sunday": "ஞாயிறு"
+    };
+
+    return value.split(",").map(day => {
+
+        const trimmedDay = day.trim();
+
+        return days[trimmedDay] || trimmedDay;
+
+    }).join(", ");
+}
+// ----------------------------------
+// TRANSLATE DEPARTMENT DROPDOWN
+// ----------------------------------
+
+function translateDepartmentDropdown() {
+
+    const departmentSelect =
+        document.getElementById("department");
+
+    if (!departmentSelect) return;
+
+    Array.from(departmentSelect.options).forEach(option => {
+
+        if (!option.value) {
+            option.textContent =
+                currentLanguage === "ta"
+                    ? "துறையைத் தேர்ந்தெடுக்கவும்"
+                    : "Select department";
+        } else {
+            option.textContent =
+                translateDoctorValue(option.value);
+        }
+
+    });
+}
+
+// ----------------------------------
+// SHOW MESSAGE
+// ----------------------------------
+
+function showMessage(text, color) {
+if (!message) return;
+
+message.textContent = text;  
+message.style.color = color;
+
+}
+
+function showFamilyMessage(text, color) {
+if (!familyBookingMessage) return;
+
+familyBookingMessage.textContent = text;  
+familyBookingMessage.style.color = color;
+
+}
+
+// ----------------------------------
+// LOAD DOCTORS FOR INDIVIDUAL BOOKING
+// ----------------------------------
+
+async function loadDoctors() {
+const department = departmentSelect.value;
+
+doctorSelect.innerHTML =  
+    '<option value="">Select a doctor</option>';  
+
+if (!department) return;  
+
+try {  
+    const response = await fetch(  
+        `/api/doctors?department=${encodeURIComponent(department)}`  
+    );  
+
+    const doctors = await response.json();  
+
+    if (!response.ok) {  
+        throw new Error("Unable to load doctors");  
+    }  
+
+    doctors.forEach(doctor => {
+
+    const option = document.createElement("option");
+
+    // Keep original English value for backend
+    option.value = doctor.doctor_name;
+
+    // Translate only displayed text
+    option.textContent =
+        `${translateDoctorValue(doctor.doctor_name)} - ${
+            translateDoctorValue(doctor.specialization)
+        }`;
+
+    doctorSelect.appendChild(option);
+
+});
+} catch (error) {  
+    console.error(error);  
+    showMessage("Unable to load doctors.", "red");  
+}
+
+}
+// ----------------------------------
+// TAMIL DOCTOR NAMES AND DAYS
+// ----------------------------------
+
+function translateDoctorName(name) {
+
+    const doctorNames = {
+        "Dr. Arun Kumar": "டாக்டர் அருண் குமார்",
+        "Dr. Priya Sharma": "டாக்டர் பிரியா சர்மா",
+        "Dr. Karthik Raj": "டாக்டர் கார்த்திக் ராஜ்",
+        "Dr. Suresh Kumar": "டாக்டர் சுரேஷ் குமார்",
+        "Dr. Ravi Kumar": "டாக்டர் ரவி குமார்",
+        "Dr. Meena Devi": "டாக்டர் மீனா தேவி"
+    };
+
+    return doctorNames[name] || name;
+}
+
+
+// ----------------------------------
+// TRANSLATE AVAILABLE DAYS
+// ----------------------------------
+
+function translateDays(days) {
+
+    if (!days) return "-";
+
+    const dayNames = {
+        "Monday": "திங்கள்",
+        "Tuesday": "செவ்வாய்",
+        "Wednesday": "புதன்",
+        "Thursday": "வியாழன்",
+        "Friday": "வெள்ளி",
+        "Saturday": "சனி",
+        "Sunday": "ஞாயிறு"
+    };
+
+    return days
+        .replace(/Monday to Saturday/g, "திங்கள் முதல் சனி வரை")
+        .replace(/Monday to Friday/g, "திங்கள் முதல் வெள்ளி வரை")
+        .replace(/Monday to Sunday/g, "திங்கள் முதல் ஞாயிறு வரை")
+        .split(",")
+        .map(day => dayNames[day.trim()] || day.trim())
+        .join(", ");
+}
+// ----------------------------------
+// LOAD DOCTOR AVAILABILITY SCHEDULE
+// ----------------------------------
+
+async function loadDoctorAvailability() {
+const tableBody =
+document.getElementById("doctorAvailabilityList");
+
+if (!tableBody) return;  
+
+try {  
+    const response = await fetch("/api/doctors");  
+    const doctors = await response.json();  
+
+    if (!response.ok) {  
+        throw new Error("Unable to load doctors");  
+    }  
+
+    tableBody.innerHTML = "";  
+
+    if (!Array.isArray(doctors) || doctors.length === 0) {  
+        tableBody.innerHTML = `  
+            <tr>  
+                <td colspan="5">No doctors available</td>  
+            </tr>  
+        `;  
+        return;  
+    }  
+
+    doctors.forEach(doctor => {  
+        const row = document.createElement("tr");  
+
+        const values = [
+            translateDoctorValue(doctor.doctor_name),
+            translateDoctorValue(doctor.department),
+            translateDoctorValue(doctor.specialization),
+            translateAvailableDays(doctor.available_days),
+            doctor.available_time
+    ];
+
+        values.forEach(value => {  
+
+            const cell = document.createElement("td");  
+            cell.textContent = value || "-";  
+            row.appendChild(cell);  
+        });  
+
+        tableBody.appendChild(row);  
+    });  
+
+} catch (error) {  
+    console.error("Doctor availability error:", error);  
+
+    tableBody.innerHTML = `  
+        <tr>  
+            <td colspan="5">  
+                Unable to load doctor availability  
+            </td>  
+        </tr>  
+    `;  
+}
+
+}
+
+// ----------------------------------
+// INDIVIDUAL APPOINTMENT BOOKING
+// ----------------------------------
+
+appointmentForm.addEventListener("submit", async function(event) {
+event.preventDefault();
+
+const data = {  
+    patient_name: patientNameInput.value.trim(),  
+    department: departmentSelect.value,  
+    doctor_name: doctorSelect.value,  
+    appointment_date: appointmentDateInput.value,  
+    appointment_time: appointmentTimeInput.value  
+};  
+
+if (!data.patient_name) {  
+    showMessage("Please enter patient name.", "red");  
+    return;  
+}  
+
+if (!data.department || !data.doctor_name ||  
+    !data.appointment_date || !data.appointment_time) {  
+    showMessage("Please complete all appointment details.", "red");  
+    return;  
+}  
+
+try {  
+    const response = await fetch("/api/appointments", {  
+        method: "POST",  
+        headers: {  
+            "Content-Type": "application/json"  
+        },  
+        body: JSON.stringify(data)  
+    });  
+
+    const result = await response.json();  
+
+    if (!response.ok) {  
+        showMessage(  
+            result.error || "Appointment booking failed.",  
+            "red"  
+        );  
+        return;  
+    }  
+
+    showMessage(  
+        `${result.message} Token: ${result.token}`,  
+        "green"  
+    );  
+
+    appointmentForm.reset();  
+
+    doctorSelect.innerHTML =  
+        '<option value="">Select a department first</option>';  
+
+    await loadAppointments();  
+
+} catch (error) {  
+    console.error(error);  
+    showMessage("Unable to connect to server.", "red");  
+}
+
+});
+
+// ==================================
+// FAMILY APPOINTMENT FUNCTIONALITY
+// ==================================
+
+// ----------------------------------
+// LOAD DOCTORS FOR A FAMILY MEMBER
+// ----------------------------------
+
+async function loadFamilyDoctors(memberBox) {
+
+const departmentSelect =  
+    memberBox.querySelector(".family-department");  
+
+const doctorSelect =  
+    memberBox.querySelector(".family-doctor");  
+
+const department = departmentSelect.value;  
+
+doctorSelect.innerHTML =  
+    '<option value="">Loading doctors...</option>';  
+
+if (!department) {  
+    doctorSelect.innerHTML =  
+        '<option value="">Select department first</option>';  
+    return;  
+}  
+
+try {  
+
+    const response = await fetch(  
+        `/api/doctors?department=${encodeURIComponent(department)}`  
+    );  
+
+    const doctors = await response.json();  
+
+    if (!response.ok) {  
+        throw new Error("Unable to load doctors");  
+    }  
+
+    doctorSelect.innerHTML =  
+        '<option value="">Select doctor</option>';  
+
+    doctors.forEach(doctor => {  
+
+        const option = document.createElement("option");  
+
+        // IMPORTANT: Send doctor ID to the backend  
+        option.value = doctor.id;  
+
+        option.textContent =  
+            `${doctor.doctor_name} - ${doctor.specialization}`;  
+
+        doctorSelect.appendChild(option);  
+
+    });  
+
+} catch (error) {  
+
+    console.error("Family doctor loading error:", error);  
+
+    doctorSelect.innerHTML =  
+        '<option value="">Unable to load doctors</option>';  
+}
+
+}
+
+// ----------------------------------
+// ADD FAMILY MEMBER
+// ----------------------------------
+
+function addFamilyMember() {
+
+familyMemberCount++;  
+
+const memberBox = document.createElement("div");  
+
+memberBox.className = "family-member";  
+
+const heading = document.createElement("h3");  
+heading.textContent = `Family Member ${familyMemberCount}`;  
+
+const nameLabel = document.createElement("label");  
+nameLabel.textContent = "Patient Name";  
+
+const nameInput = document.createElement("input");  
+nameInput.type = "text";  
+nameInput.className = "family-patient-name";  
+nameInput.placeholder = "Enter patient name";  
+nameInput.required = true;  
+
+const departmentLabel = document.createElement("label");  
+departmentLabel.textContent = "Department";  
+
+const memberDepartment = document.createElement("select");  
+memberDepartment.className = "family-department";  
+memberDepartment.required = true;  
+
+memberDepartment.innerHTML = `  
+    <option value="">Select department</option>  
+    <option value="Cardiology">Cardiology</option>  
+    <option value="Neurology">Neurology</option>  
+    <option value="Orthopedics">Orthopedics</option>  
+    <option value="General Medicine">General Medicine</option>  
+    <option value="Dermatology">Dermatology</option>  
+    <option value="Pediatrics">Pediatrics</option>  
+`;  
+
+const doctorLabel = document.createElement("label");  
+doctorLabel.textContent = "Doctor";  
+
+const memberDoctor = document.createElement("select");  
+memberDoctor.className = "family-doctor";  
+memberDoctor.required = true;  
+
+memberDoctor.innerHTML = `  
+    <option value="">Select department first</option>  
+`;  
+
+const removeButton = document.createElement("button");  
+removeButton.type = "button";  
+removeButton.className = "remove-family-member";  
+removeButton.textContent = "Remove Member";  
+
+removeButton.addEventListener("click", function() {  
+    memberBox.remove();  
+    updateFamilyMemberNumbers();  
+});  
+
+memberDepartment.addEventListener("change", function() {  
+    loadFamilyDoctors(memberBox);  
+});  
+
+memberBox.appendChild(heading);  
+memberBox.appendChild(nameLabel);  
+memberBox.appendChild(nameInput);  
+memberBox.appendChild(departmentLabel);  
+memberBox.appendChild(memberDepartment);  
+memberBox.appendChild(doctorLabel);  
+memberBox.appendChild(memberDoctor);  
+memberBox.appendChild(removeButton);  
+
+familyMembersContainer.appendChild(memberBox);
+
+}
+
+// ----------------------------------
+// UPDATE FAMILY MEMBER NUMBERS
+// ----------------------------------
+
+function updateFamilyMemberNumbers() {
+
+const members =  
+    familyMembersContainer.querySelectorAll(".family-member");  
+
+familyMemberCount = members.length;  
+
+members.forEach((member, index) => {  
+
+    const heading = member.querySelector("h3");  
+
+    heading.textContent =  
+        `Family Member ${index + 1}`;  
+
+});
+
+}
+
+// ----------------------------------
+// COLLECT FAMILY MEMBER DETAILS
+// ----------------------------------
+
+function getFamilyMembers() {
+
+const members =  
+    familyMembersContainer.querySelectorAll(".family-member");  
+
+const familyMembers = [];  
+
+for (const member of members) {  
+
+    const name = member.querySelector(  
+        ".family-patient-name"  
+    ).value.trim();  
+
+    const department = member.querySelector(  
+        ".family-department"  
+    ).value;  
+
+    const doctorId = member.querySelector(  
+        ".family-doctor"  
+    ).value;  
+
+    if (!name || !department || !doctorId) {  
+        throw new Error(  
+            "Please complete the name, department, and doctor for every family member."  
+        );  
+    }  
+
+    familyMembers.push({  
+        name: name,  
+        department: department,  
+        doctor_id: Number(doctorId)  
+    });  
+
+}  
+
+if (familyMembers.length === 0) {  
+    throw new Error("Please add at least one family member.");  
+}  
+
+return familyMembers;
+
+}
+
+// ----------------------------------
+// BOOK FAMILY APPOINTMENTS
+// ----------------------------------
+
+kFamilyAppointments(event) {
+
+event.preventDefault();  
+
+familyBookingResult.innerHTML = "";  
+async function boo
+const appointmentDate = familyDateInput.value;  
+const startTime = familyStartTimeInput.value;  
+
+if (!appo
